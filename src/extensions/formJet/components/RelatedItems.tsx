@@ -153,8 +153,8 @@ export const RelatedItems: React.FC<IRelatedItemsProps> = (props) => {
       isMultiline: true,
       onRender: (row: RelatedListService.IRelatedRow): React.ReactNode => {
         const text: string = row.values[column.name];
-        // Az első oszlop a kapcsolódó elem megtekintő formjára mutat.
-        return index === 0 && data ? (
+        // Az első oszlop a kapcsolódó elem megtekintő formjára mutat, kivéve ha az a Title: az sosem hivatkozás.
+        return index === 0 && column.name !== 'Title' && data ? (
           <Link href={itemUrl(data.displayFormUrl, row.id)} target="_blank" rel="noopener noreferrer">
             {text || `#${row.id}`}
           </Link>

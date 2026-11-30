@@ -45,7 +45,7 @@ A csillaggal (`*`) jelölt mezők kitöltése kötelező.
 
 ### Kapcsolódó elemek és feladatok az űrlapon
 
-Az űrlapon táblázat is megjelenhet, amely egy másik lista ehhez az elemhez tartozó elemeit sorolja fel (például a kérelem feladatait). A táblázat első oszlopára kattintva az elem új lapon nyílik meg, a **Frissítés** gombbal (körkörös nyíl) a táblázat újratölthető.
+Az űrlapon táblázat is megjelenhet, amely egy másik lista ehhez az elemhez tartozó elemeit sorolja fel (például a kérelem feladatait). A táblázat első oszlopára kattintva az elem új lapon nyílik meg (ha az első oszlop nem a Cím), a **Frissítés** gombbal (körkörös nyíl) a táblázat újratölthető.
 
 Ha a táblázat feladatokat tartalmaz, a sorok elején egy kis ikonos gomb látszik. A gombon nincs felirat: ha föléviszed az egeret, egy buborék mutatja, mire való (**Kitöltöm** vagy **Megtekintem**).
 
@@ -586,7 +586,7 @@ Választásnál a lehetőségeket az `options` adja, például `"options": ["Ige
 
 ### Tudnivalók
 
-- A táblázat első oszlopa a kapcsolódó elem megtekintő űrlapjára mutat, új lapon.
+- A táblázat első oszlopa a kapcsolódó elem megtekintő űrlapjára mutat, új lapon. Kivétel a **Cím** oszlop: az sosem hivatkozás, akkor sem, ha az első helyen áll.
 - **Új elem űrlapján** még nincs felsorolás, mert a párosítás az elem mentett értékével történik; egy keretes jelzés mutatja, hol jelennek majd meg a kapcsolódó elemek.
 - Az „Új elem” gomb nem tölti ki előre a párosító mezőt: az új elembe be kell írni az egyező értéket. A táblázat a **Frissítés** gombbal frissíthető.
 - Mindenki csak azokat az elemeket látja, amelyekhez a másik listán joga van.

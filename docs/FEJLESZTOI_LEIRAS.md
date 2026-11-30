@@ -419,7 +419,7 @@ Az 5-ös sémaverzió előtt a beállítás a szakasz `related` tulajdonsága vo
 | `listId` | GUID | – | A kapcsolódó lista azonosítója. |
 | `matchField` | InternalName | – | A kapcsolódó lista párosító mezője. |
 | `sourceField` | InternalName vagy `ID` | `ID` | Ennek a listának a mezője, amelynek értékével párosítunk. |
-| `columns` | InternalName[] | – | A megjelenített oszlopok, sorrendben. Az első oszlop a kapcsolódó elem megtekintő formjára mutat (új lapon). Többsoros szöveg (`Note`) is lehet: a rich text HTML-t a `RelatedList.noteToPlainText` sima szöveggé alakítja (címkék nélkül, sortörésekkel), és a cella szövegként, `pre-wrap`-pel jeleníti meg (HTML-ként soha). A `Note` rendezési mezőnek nem választható (CAML). |
+| `columns` | InternalName[] | – | A megjelenített oszlopok, sorrendben. Az első oszlop a kapcsolódó elem megtekintő formjára mutat (új lapon), kivéve ha az a `Title`: az sosem hivatkozás (sima szöveg). Többsoros szöveg (`Note`) is lehet: a rich text HTML-t a `RelatedList.noteToPlainText` sima szöveggé alakítja (címkék nélkül, sortörésekkel), és a cella szövegként, `pre-wrap`-pel jeleníti meg (HTML-ként soha). A `Note` rendezési mezőnek nem választható (CAML). |
 | `sortField`, `sortAscending` | InternalName, boolean | `ID`, növekvő | Rendezés. |
 | `rowLimit` | 1–500 | 30 | Sorok maximális száma; ha több elem van, a táblázat alatt jelzés látszik. |
 | `showNewButton` | boolean | false | „Új elem” gomb, amely a kapcsolódó lista új elem formját nyitja meg új lapon. |
