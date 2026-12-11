@@ -7,14 +7,14 @@ belüli tervezővel szerkesztik, a többi felhasználó a mentett elrendezéssel
 A felhasználóval magyarul kommunikálj. A kódkommentek magyarok, az azonosítók (változók, függvények,
 típusok) angolok. A felhasználói szövegek a `loc/` fájlokból jönnek (angol és magyar).
 
-Részletes fejlesztői leírás: `docs/FEJLESZTOI_LEIRAS.md` (séma referencia, form-string formátumok,
+Részletes fejlesztői leírás: `docs/FORMJET_FEJLESZTOI_LEIRAS.md` (séma referencia, form-string formátumok,
 receptek új mezőtípushoz és operátorhoz, tesztmátrix). Ha a sémát, egy operátort vagy egy mezőtípus
 kezelését módosítod, azt a leírást is frissítsd.
 
 A felhasználóknak szóló magyar szövegekben (a `loc/hu-hu.js`-ben és a felhasználói leírásban) a „form” helyett mindig
 **űrlap** szerepel. A kódban, a kódkommentekben és a fejlesztői leírásban marad a „form” (pl. form-string, FormHost).
 
-Végfelhasználói leírás: `docs/FELHASZNALOI_LEIRAS.md` (kitöltőknek és az űrlapot tervező adminoknak, szakzsargon
+Végfelhasználói leírás: `docs/FORMJET_FELHASZNALOI_LEIRAS.md` (kitöltőknek és az űrlapot tervező adminoknak, szakzsargon
 nélkül). Ha a felhasználó által látható viselkedés, felirat vagy tervezőbeli beállítás változik, ezt is frissítsd.
 
 ## Parancsok
@@ -166,7 +166,7 @@ A típusok forrása: `models/IFormConfig.ts`. Példa: `samples/config-example.js
 
 - A `FieldValuesForEdit` / `FieldValuesAsText` kulcsaiban az `_` karakter `_x005f_`-ként jön; a `decodeKeys` alakítja vissza.
 - Az aláhúzással kezdődő belső nevű mező (pl. számmal kezdődő címből: `_x0030_9Member`) a REST `$select` / `$expand` részében és a válaszban `OData_` előtaggal szerepel (`OData__x0030_9Member`, keresőmezőnél `OData__x0030_9RefId`). Elem-lekérdezésnél mindig a `sp.restFieldName` adja a nevet; a `FieldValuesForEdit` / `FieldValuesAsText` kulcsairól a `decodeKeys` vágja le az előtagot; egy hibás név az egész kérést 400-zal elbuktatja. A mentés és a CAML a belső nevet használja.
-- MultiChoice form-string: `;#A;#B;#`. Boolean: `"1"` / `"0"`.
+- MultiChoice form-string: `;#A;#B;#`. Boolean: `"1"` / `"0"`; meglévő elemnél nem a `FieldValuesForEdit`-ből (az szöveges, akár lokalizált értéket és ki nem töltött mezőnél üreset adhat), hanem a nyers értékből (`ItemService.loadBooleanValues`, null → `0`). Erre épül a feltételek `true` / `false` összehasonlítása (űrlap, lista menüpontjai, feladatok).
 - User / UserMulti form-string: JSON tömb, elemenként `Key` (claims bejelentkezési név, SharePoint csoportnál a csoport neve). Üres kiválasztás: üres szöveg. Meglévő elemnél az értéket nem a `FieldValuesForEdit`-ből vesszük, hanem külön lekérdezésből (`ItemService.loadUserValues`: a mező kibontva, `Name` / `Title` / `EMail`). A tervezőben megadott kezdőérték lehet `[me]` (a bejelentkezett felhasználó) vagy e-mail-cím is, pontosvesszővel elválasztva; ezt a `UserValue.resolveUserDefault` alakítja form-stringgé.
 - Dátum: a `validateUpdateListItem` a **web területi beállításai** szerinti formátumot várja (magyar site-on pl. `2026. 10. 10.`), nem ISO-t. A formátumot az `engine/DateFormat.ts` állítja elő a `pageContext.cultureInfo.currentCultureName` alapján; az időt mindig 24 órás `HH:mm` alakban írjuk. A dátumok a web időzónája szerinti "falióra" értékek, időzóna-átváltás nincs.
 - Szám form-string: a web kultúrája szerinti tizedesjellel (magyar site-on `0,5`); százalékos mezőnél (`ShowAsPercentage`) a százalékérték (`25`), nem a tárolt tört. A séma `DefaultValue`-ja kultúrafüggetlen és tört (`0.25`), ezt a `NumberFormat.resolveNumberDefault` alakítja át.

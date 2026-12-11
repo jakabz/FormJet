@@ -20,7 +20,7 @@ export interface ITaskJsonField {
   label: string;
   type: TaskJsonFieldType;
   required: boolean;
-  /** A kezdőérték szövegként (igen / nem mezőnél `yes`, `no` vagy üres; dátumnál `ÉÉÉÉ-HH-NN` vagy üres). */
+  /** A kezdőérték szövegként (igen / nem mezőnél `yes`, `no` vagy üres; dátumnál belsőleg `ÉÉÉÉ-HH-NN` vagy üres; a válaszba `HH/NN/ÉÉÉÉ` alakban kerül). */
   value: string;
   /** Választható értékek (`choice`). */
   options: ITaskJsonOption[];
@@ -38,6 +38,8 @@ export interface ITaskJsonForm {
 export type TaskJsonErrors = Record<string, 'required' | 'number'>;
 
 const ISO_DATE: RegExp = /^(\d{4})-(\d{2})-(\d{2})/;
+/** A válaszban használt dátumalak: `HH/NN/ÉÉÉÉ` (amerikai sorrend); a vezető nulla nélküli alakot is elfogadjuk. */
+const US_DATE: RegExp = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/;
 const NUMBER: RegExp = /^[-+]?(\d+([.,]\d*)?|[.,]\d+)$/;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -49,7 +51,15 @@ function normalizeType(value: unknown): TaskJsonFieldType {
   if (type === 'yes/no' || type === 'yesno' || type === 'boolean' || type === 'bool') {
     return 'yesno';
   }
+  // A dátum + idő típus is dátumválasztót kap (a válaszba csak a dátum kerül).
+  if (type === 'datetime' || type === 'date-time' || type === 'date/time') {
+    return 'date';
+  }
   return type === 'multiline' || type === 'number' || type === 'date' || type === 'choice' ? type : 'text';
+}
+
+function pad2(value: string): string {
+  return value.length < 2 ? `0${value}` : value;
 }
 
 function toText(value: unknown): string {
@@ -65,9 +75,28 @@ function normalizeYesNo(value: unknown): string {
   return text === 'no' || text === 'false' || text === 'nem' || text === '0' ? TASK_JSON_NO : '';
 }
 
+/** A JSON-ban kapott dátum (`ÉÉÉÉ-HH-NN…` vagy `HH/NN/ÉÉÉÉ`) belső alakja: `ÉÉÉÉ-HH-NN`; más alakra üres. */
 function normalizeDate(value: unknown): string {
-  const match: RegExpExecArray | null = ISO_DATE.exec(toText(value).trim());
-  return match ? `${match[1]}-${match[2]}-${match[3]}` : '';
+  const text: string = toText(value).trim();
+  const iso: RegExpExecArray | null = ISO_DATE.exec(text);
+  if (iso) {
+    return `${iso[1]}-${iso[2]}-${iso[3]}`;
+  }
+  const us: RegExpExecArray | null = US_DATE.exec(text);
+  if (us) {
+    const month: number = Number(us[1]);
+    const day: number = Number(us[2]);
+    if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+      return `${us[3]}-${pad2(us[1])}-${pad2(us[2])}`;
+    }
+  }
+  return '';
+}
+
+/** A belső `ÉÉÉÉ-HH-NN` dátum a válaszba: `HH/NN/ÉÉÉÉ`. Üres vagy nem értelmezhető értéknél változatlan. */
+export function formatTaskJsonDate(value: string): string {
+  const match: RegExpExecArray | null = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  return match ? `${match[2]}/${match[3]}/${match[1]}` : value;
 }
 
 function parseOptions(value: unknown): ITaskJsonOption[] {
@@ -155,7 +184,8 @@ export function validateTaskJson(form: ITaskJsonForm, values: Record<string, str
 }
 
 /**
- * A válasz JSON: az eredeti JSON a kitöltött `value` értékekkel. A szám tizedesjele pont lesz, a többi érték szövegként
+ * A válasz JSON: az eredeti JSON a kitöltött `value` értékekkel. A szám tizedesjele pont lesz, a dátum `HH/NN/ÉÉÉÉ`
+ * alakú, a többi érték szövegként
  * kerül be; a JSON többi része (és a nem értelmezett mezők) változatlan marad.
  */
 export function buildTaskJsonResponse(form: ITaskJsonForm, values: Record<string, string>): string {
@@ -166,7 +196,15 @@ export function buildTaskJsonResponse(form: ITaskJsonForm, values: Record<string
       return item;
     }
     const value: string = (values[field.name] ?? '').trim();
-    return { ...item, value: field.type === 'number' ? value.replace(',', '.') : field.type === 'multiline' ? values[field.name] ?? '' : value };
+    const output: string =
+      field.type === 'number'
+        ? value.replace(',', '.')
+        : field.type === 'multiline'
+          ? values[field.name] ?? ''
+          : field.type === 'date'
+            ? formatTaskJsonDate(value)
+            : value;
+    return { ...item, value: output };
   });
   return JSON.stringify({ ...form.raw, fields });
 }

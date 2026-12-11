@@ -393,6 +393,13 @@ export const FormHost: React.FC<IFormHostProps> = (props) => {
       if (item && itemId !== undefined && imageFields.length > 0) {
         original = { ...original, ...(await step('ItemService.loadImageValues', ItemService.loadImageValues(listId, itemId, imageFields))) };
       }
+      // Igen / nem mezők: a nyers érték külön lekérdezésből, `1` / `0` alakban.
+      const booleanFields: string[] = schema
+        .filter((field) => field.TypeAsString === 'Boolean')
+        .map((field) => field.InternalName);
+      if (item && itemId !== undefined && booleanFields.length > 0) {
+        original = { ...original, ...(await step('ItemService.loadBooleanValues', ItemService.loadBooleanValues(listId, itemId, booleanFields))) };
+      }
 
       const hasAttachments: boolean = schema.some((field) => field.TypeAsString === ATTACHMENTS_FIELD);
       const existing: AttachmentService.IAttachmentFile[] =

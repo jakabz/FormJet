@@ -566,7 +566,7 @@ A felugró ablakban a kérésben felsorolt mezők jelennek meg, ebben a sorrendb
 | `text` | egysoros szövegmező | a beírt szöveg |
 | `multiline` | többsoros szövegmező | a beírt szöveg |
 | `number` | szövegmező, csak számot fogad el | a szám, tizedesponttal (a beírt vessző pontra cserélődik) |
-| `date` | dátumválasztó | a dátum `ÉÉÉÉ-HH-NN` alakban (például `2026-10-30`) |
+| `date` vagy `datetime` | dátumválasztó | a dátum `HH/NN/ÉÉÉÉ` (hónap/nap/év) alakban, például `10/30/2026`; a kérésben a kezdőérték `ÉÉÉÉ-HH-NN` vagy `HH/NN/ÉÉÉÉ` alakú lehet |
 | `choice` | legördülő lista a kérésben megadott lehetőségekkel | a választott lehetőség értéke |
 
 Ismeretlen típus egysoros szövegmezőként jelenik meg. A kötelező (`required`) mezőket csillag jelöli; igen / nem mezőnél a kötelezőség azt jelenti, hogy választani kell (az Igen és a Nem is elfogadott).

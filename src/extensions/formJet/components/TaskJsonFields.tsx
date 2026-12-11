@@ -1,5 +1,6 @@
 // A JSON alapú feladat mezői a felugró ablakban (engine/TaskJson.ts): igen / nem, szöveg, többsoros szöveg, szám,
-// dátum és választás. Az értékek szövegként, a JSON-ban tárolt alakjukban mennek ki (dátum: ÉÉÉÉ-HH-NN, igen / nem: yes / no).
+// dátum és választás. Az értékek szövegként mennek ki (dátum: belsőleg ÉÉÉÉ-HH-NN, a válaszba a buildTaskJsonResponse
+// HH/NN/ÉÉÉÉ alakban írja; igen / nem: yes / no).
 
 import * as React from 'react';
 import { ChoiceGroup } from '@fluentui/react/lib/ChoiceGroup';

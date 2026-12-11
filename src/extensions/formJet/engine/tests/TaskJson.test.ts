@@ -77,9 +77,30 @@ describe('TaskJson – JSON alapú feladat', () => {
       buildTaskJsonResponse(form, { ...taskJsonValues(form), ArePricesChecked: 'yes', SalesInvoiceReference: ' INV-9 ', Comment: 'a\nb ', Amount: '1,5' })
     );
     expect(response.taskType).toBe('14_CS_CreatingSalesInvoice');
-    expect(response.fields.map((field: { value?: unknown }) => field.value)).toEqual(['yes', 'INV-9', 'a\nb ', '1.5', '2026-11-05', 'b', undefined]);
+    expect(response.fields.map((field: { value?: unknown }) => field.value)).toEqual(['yes', 'INV-9', 'a\nb ', '1.5', '11/05/2026', 'b', undefined]);
     expect(response.fields[0]).toEqual({ name: 'ArePricesChecked', label: 'Prices are checked on items?', type: 'yes/no', required: true, value: 'yes' });
     expect(response.fields[5].extra).toBe(1);
     expect(response.fields[6]).toEqual({ label: 'névtelen' });
+  });
+
+  it('dátum: a datetime típus is dátummező; a válasz HH/NN/ÉÉÉÉ, és visszaolvasva is értelmezhető', () => {
+    const request: string = JSON.stringify({
+      fields: [
+        { name: 'Delivery', type: 'datetime', required: true, value: '' },
+        { name: 'Other', type: 'DateTime', value: '2026-12-10T08:00:00Z' },
+        { name: 'Us', type: 'date', value: '3/7/2026' },
+        { name: 'Bad', type: 'date', value: '13/40/2026' }
+      ]
+    });
+    const form = parseTaskJson(request) as ITaskJsonForm;
+    expect(form.fields.map((field) => [field.type, field.value])).toEqual([
+      ['date', ''],
+      ['date', '2026-12-10'],
+      ['date', '2026-03-07'],
+      ['date', '']
+    ]);
+    const response: string = buildTaskJsonResponse(form, { ...taskJsonValues(form), Delivery: '2026-01-31' });
+    expect(JSON.parse(response).fields.map((field: { value?: unknown }) => field.value)).toEqual(['01/31/2026', '12/10/2026', '03/07/2026', '']);
+    expect(taskJsonValues(parseTaskJson(response) as ITaskJsonForm)).toEqual({ Delivery: '2026-01-31', Other: '2026-12-10', Us: '2026-03-07', Bad: '' });
   });
 });

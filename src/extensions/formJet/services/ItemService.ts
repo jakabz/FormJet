@@ -152,6 +152,40 @@ export async function loadLookupValues(listId: string, itemId: number, fields: I
   return result;
 }
 
+/** Nyers REST boolean érték → Boolean form-string (`1` / `0`). A ki nem töltött (null) érték `0`. */
+export function toBooleanFormString(value: unknown): string {
+  if (typeof value === 'boolean') {
+    return value ? '1' : '0';
+  }
+  if (typeof value === 'number') {
+    return value !== 0 ? '1' : '0';
+  }
+  if (typeof value === 'string') {
+    const text: string = value.trim().toLowerCase();
+    return text === '1' || text === 'true' || text === 'yes' ? '1' : '0';
+  }
+  return '0';
+}
+
+/**
+ * Az igen / nem (Boolean) mezők értéke form-stringként (`1` / `0`). A FieldValuesForEdit ezeknél szöveges
+ * (akár lokalizált) értéket adhat, és a ki nem töltött mezőnél üres, ezért a nyers értéket külön kérdezzük le.
+ * Sikertelen lekérdezésnél az adott mezők kimaradnak, és a FieldValuesForEdit értéke marad érvényben.
+ */
+export async function loadBooleanValues(listId: string, itemId: number, fieldNames: string[]): Promise<FormValues> {
+  const item = getSP().web.lists.getById(listId).items.getById(itemId);
+  const result: FormValues = {};
+  try {
+    const data = (await item.select(...fieldNames.map(restFieldName))()) as Record<string, unknown>;
+    fieldNames.forEach((name) => {
+      result[name] = toBooleanFormString(data[restFieldName(name)]);
+    });
+  } catch {
+    // Marad a FieldValuesForEdit értéke.
+  }
+  return result;
+}
+
 /**
  * A hivatkozás (URL) mezők értéke form-stringként, a mező `Url` és `Description` részéből.
  * Sikertelen lekérdezésnél az adott mezők kimaradnak, és a FieldValuesForEdit értéke marad érvényben.
@@ -294,7 +328,7 @@ export async function save(target: ISaveTarget, changed: FormValues): Promise<IS
 
 /**
  * Az elem visszaírható form-string értékei a megadott séma szerint: a FieldValuesForEdit, kiegészítve azokkal a
- * mezőkkel, amelyeket külön kell lekérdezni (személy, keresőmező, hivatkozás, hely, felügyelt metaadat, kép).
+ * mezőkkel, amelyeket külön kell lekérdezni (személy, keresőmező, hivatkozás, hely, felügyelt metaadat, kép, igen / nem).
  * Ugyanazt adja, mint az űrlap betöltésekor összeállított értékek; a lista helyi menüjének műveletei használják.
  */
 export async function loadEditableValues(
@@ -318,7 +352,8 @@ export async function loadEditableValues(
     names(['URL']).length > 0 ? loadUrlValues(listId, itemId, names(['URL'])) : Promise.resolve({}),
     names(['Location']).length > 0 ? loadLocationValues(listId, itemId, names(['Location'])) : Promise.resolve({}),
     taxonomyFields.length > 0 ? loadTaxonomyValues(listId, itemId, taxonomyFields) : Promise.resolve({}),
-    names(['Thumbnail']).length > 0 ? loadImageValues(listId, itemId, names(['Thumbnail'])) : Promise.resolve({})
+    names(['Thumbnail']).length > 0 ? loadImageValues(listId, itemId, names(['Thumbnail'])) : Promise.resolve({}),
+    names(['Boolean']).length > 0 ? loadBooleanValues(listId, itemId, names(['Boolean'])) : Promise.resolve({})
   ]);
   return {
     values: Object.assign({}, item.values, ...parts),
